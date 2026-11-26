@@ -1,125 +1,332 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Blooket Game Joiner</title>
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:#3159a8;
- color:white;
- text-align:center;
-}
-header{
- background:#24478d;
- padding:20px;
- font-size:30px;
- font-weight:bold;
-}
-.container{
- background:white;
- color:#333;
- max-width:440px;
- margin:50px auto;
- padding:25px;
- border-radius:15px;
- box-shadow:0 6px 0 #18366f;
-}
-input{
- width:100%;
- padding:14px;
- margin:10px 0;
- border:2px solid #ddd;
- border-radius:8px;
- font-size:17px;
-}
-button{
- background:#3cbd72;
- color:white;
- border:0;
- padding:14px 22px;
- border-radius:8px;
- font-size:17px;
- font-weight:bold;
- cursor:pointer;
-}
-button:hover{background:#269e58}
-.characters{
- display:grid;
- grid-template-columns:repeat(3,1fr);
- gap:10px;
- margin:20px 0;
-}
-.character{
- background:#eee;
- padding:15px 5px;
- border-radius:10px;
- cursor:pointer;
- border:3px solid transparent;
- font-size:30px;
-}
-.character.selected{border-color:#3cbd72}
-.character small{display:block;font-size:12px}
-#status{margin-top:15px;color:#555}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QuizPop — Multiplayer Quiz</title>
+  <style>
+    :root {
+      --blue: #3159a8;
+      --blue-dark: #24478d;
+      --green: #39b96b;
+      --yellow: #ffd34e;
+      --ink: #26324a;
+      --muted: #71809a;
+      --paper: #fff;
+      --bg: #edf2fb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--ink);
+      background: radial-gradient(circle at top, #527bc6 0, var(--blue) 55%, #23447f 100%);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    header {
+      padding: 17px 22px; color: white; background: var(--blue-dark);
+      font-size: 25px; font-weight: 900; letter-spacing: .3px;
+      box-shadow: 0 4px 0 #1b3974;
+    }
+    header span { color: var(--yellow); }
+    main { width: min(760px, calc(100% - 28px)); margin: 34px auto; }
+    .panel {
+      background: var(--paper); border-radius: 18px; padding: 25px;
+      box-shadow: 0 8px 0 rgba(20, 42, 87, .28);
+    }
+    h1,h2,h3 { margin-top: 0; }
+    h1 { font-size: clamp(26px, 5vw, 38px); }
+    h2 { font-size: 25px; }
+    p { line-height: 1.5; }
+    .muted { color: var(--muted); }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .row > * { flex: 1 1 180px; }
+    label { display: block; font-weight: 800; margin: 15px 0 7px; }
+    input {
+      width: 100%; padding: 14px; border: 2px solid #dce3f0;
+      border-radius: 10px; font-size: 17px; outline: none;
+    }
+    input:focus { border-color: var(--blue); }
+    button {
+      border: 0; border-radius: 11px; padding: 14px 18px;
+      background: var(--green); color: white; font-size: 16px;
+      font-weight: 900; cursor: pointer; box-shadow: 0 4px 0 #25874c;
+    }
+    button:hover { filter: brightness(1.04); transform: translateY(-1px); }
+    button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+    button.secondary { background: var(--blue); box-shadow: 0 4px 0 #1d3976; }
+    button.answer { background: #f0f3f9; color: var(--ink); box-shadow: 0 4px 0 #d6deeb; text-align: left; }
+    button.answer:disabled { opacity: 1; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+    .actions button { flex: 1 1 180px; }
+    .characters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px; }
+    .character {
+      background: #f1f4fa; color: var(--ink); box-shadow: none;
+      border: 3px solid transparent; padding: 12px 4px; font-size: 28px;
+    }
+    .character small { display: block; font-size: 12px; margin-top: 4px; }
+    .character.selected { border-color: var(--green); background: #e8f8ee; }
+    .hidden { display: none !important; }
+    .notice { min-height: 24px; color: #b13d3d; font-weight: 700; margin-top: 12px; }
+    .pill {
+      display: inline-block; padding: 7px 12px; border-radius: 99px;
+      background: #edf2fb; color: var(--blue-dark); font-weight: 900;
+    }
+    .player-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(130px,1fr)); gap: 9px; padding: 0; list-style: none; }
+    .player-list li { padding: 11px; background: #f1f4fa; border-radius: 10px; font-weight: 700; }
+    .big-id { font-size: 36px; letter-spacing: 5px; font-weight: 900; color: var(--blue); }
+    .question-meta { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-weight: 800; }
+    .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+    .answers button { min-height: 68px; font-size: 17px; }
+    .score-row { display: flex; justify-content: space-between; gap: 10px; padding: 12px; margin: 8px 0; background: #f1f4fa; border-radius: 10px; font-weight: 800; }
+    .status { color: var(--muted); font-weight: 700; }
+    @media (max-width: 520px) {
+      main { margin: 18px auto; }
+      .panel { padding: 19px; }
+      .characters { grid-template-columns: repeat(3, 1fr); }
+      .answers { grid-template-columns: 1fr; }
+      header { font-size: 21px; }
+    }
+  </style>
 </head>
 <body>
+<header>🎮 Quiz<span>Pop</span></header>
+<main>
+  <section id="home" class="panel">
+    <h1>Play a quiz together!</h1>
+    <p class="muted">Create a room as the host, or join a room with a game code. This is its own multiplayer quiz game.</p>
+    <div class="row">
+      <div>
+        <label for="hostName">Host name</label>
+        <input id="hostName" maxlength="20" placeholder="Your name" value="Host">
+        <div class="actions"><button id="createBtn">CREATE GAME</button></div>
+      </div>
+      <div>
+        <label for="joinCode">Game ID</label>
+        <input id="joinCode" maxlength="6" placeholder="6-digit code" inputmode="numeric">
+        <label for="playerName">Nickname</label>
+        <input id="playerName" maxlength="20" placeholder="Your nickname">
+      </div>
+    </div>
+    <label>Choose your character</label>
+    <div class="characters" id="characterPicker">
+      <button class="character selected" data-character="🐱">🐱<small>Cat</small></button>
+      <button class="character" data-character="🐶">🐶<small>Dog</small></button>
+      <button class="character" data-character="🐼">🐼<small>Panda</small></button>
+      <button class="character" data-character="🐸">🐸<small>Frog</small></button>
+      <button class="character" data-character="🦊">🦊<small>Fox</small></button>
+      <button class="character" data-character="🐧">🐧<small>Penguin</small></button>
+      <button class="character" data-character="🐵">🐵<small>Monkey</small></button>
+      <button class="character" data-character="🦄">🦄<small>Unicorn</small></button>
+    </div>
+    <div class="actions"><button id="joinBtn" class="secondary">JOIN GAME</button></div>
+    <div id="homeNotice" class="notice" role="status"></div>
+  </section>
 
-<header>🎮 Blooket</header>
+  <section id="hostLobby" class="panel hidden">
+    <h2>Host lobby</h2>
+    <p>Share this game ID with your players:</p>
+    <div id="hostCode" class="big-id">------</div>
+    <p class="status">Players in room: <strong id="hostPlayerCount">0</strong></p>
+    <ul id="hostPlayers" class="player-list"></ul>
+    <div class="actions"><button id="startBtn">START GAME</button><button id="hostHomeBtn" class="secondary">END / HOME</button></div>
+    <p id="hostNotice" class="notice"></p>
+  </section>
 
-<div class="container">
-<h2>Join a Game!</h2>
+  <section id="playerLobby" class="panel hidden">
+    <h2>You're in!</h2>
+    <p>Game ID: <span class="pill" id="playerCode"></span></p>
+    <p class="status">Waiting for the host to start the game…</p>
+    <div style="font-size:64px" id="playerAvatar">🐱</div>
+    <strong id="playerLabel"></strong>
+    <p id="lobbyCount" class="muted"></p>
+    <button id="leaveBtn" class="secondary">LEAVE ROOM</button>
+  </section>
 
-<input id="gameId" placeholder="Enter Game ID">
-<input id="nickname" placeholder="Enter your nickname" maxlength="24">
+  <section id="questionScreen" class="panel hidden">
+    <div class="question-meta"><span id="questionNumber">Question 1</span><span id="timer">15s</span></div>
+    <h2 id="questionText" style="margin-top:22px"></h2>
+    <div id="answerButtons" class="answers"></div>
+    <p id="answerFeedback" class="status" aria-live="polite"></p>
+  </section>
 
-<h3>Choose your Blook!</h3>
+  <section id="hostQuestion" class="panel hidden">
+    <h2>Game in progress</h2>
+    <p id="hostQuestionText"></p>
+    <p class="status">Answers received: <strong id="answerCount">0</strong></p>
+    <div id="hostScores"></div>
+    <button id="nextBtn">NEXT QUESTION</button>
+    <p id="hostGameNotice" class="notice"></p>
+  </section>
 
-<div class="characters" id="characters">
-<div class="character selected" data-character="🐱">🐱<small>Cat</small></div>
-<div class="character" data-character="🐶">🐶<small>Dog</small></div>
-<div class="character" data-character="🐼">🐼<small>Panda</small></div>
-<div class="character" data-character="🐸">🐸<small>Frog</small></div>
-<div class="character" data-character="🦊">🦊<small>Fox</small></div>
-<div class="character" data-character="🐧">🐧<small>Penguin</small></div>
-</div>
+  <section id="results" class="panel hidden">
+    <h2>🏆 Final leaderboard</h2>
+    <div id="finalScores"></div>
+    <button id="backHomeBtn">BACK TO HOME</button>
+  </section>
+</main>
 
-<button id="join">JOIN GAME</button>
-<p id="status"></p>
-</div>
-
+<script src="/socket.io/socket.io.js"></script>
 <script>
-let selectedCharacter = "🐱";
+(() => {
+  const socket = io();
+  const $ = (id) => document.getElementById(id);
+  const screens = ["home","hostLobby","playerLobby","questionScreen","hostQuestion","results"];
+  let selectedCharacter = "🐱";
+  let role = null;
+  let currentRoom = null;
+  let answered = false;
 
-document.querySelectorAll(".character").forEach(character=>{
- character.addEventListener("click",()=>{
-  document.querySelectorAll(".character").forEach(c=>c.classList.remove("selected"));
-  character.classList.add("selected");
-  selectedCharacter=character.dataset.character;
- });
-});
+  function show(id) {
+    screens.forEach(name => $(name).classList.toggle("hidden", name !== id));
+  }
+  function notice(id, message) { $(id).textContent = message || ""; }
+  function cleanName(value) { return value.trim().slice(0,20); }
 
-document.getElementById("join").addEventListener("click",async()=>{
- const gameId=document.getElementById("gameId").value.trim();
- const nickname=document.getElementById("nickname").value.trim();
- const status=document.getElementById("status");
+  document.querySelectorAll(".character").forEach(button => {
+    button.addEventListener("click", () => {
+      document.querySelectorAll(".character").forEach(b => b.classList.remove("selected"));
+      button.classList.add("selected");
+      selectedCharacter = button.dataset.character;
+    });
+  });
 
- if(!gameId||!nickname){
-  status.textContent="Enter a Game ID and nickname!";
-  return;
- }
+  $("createBtn").addEventListener("click", () => {
+    const name = cleanName($("hostName").value) || "Host";
+    socket.emit("host:create", { name });
+  });
 
- status.textContent="Opening official Blooket joining page...";
+  $("joinBtn").addEventListener("click", () => {
+    const code = $("joinCode").value.trim();
+    const name = cleanName($("playerName").value);
+    if (!/^\d{6}$/.test(code)) return notice("homeNotice", "Enter a valid 6-digit Game ID.");
+    if (!name) return notice("homeNotice", "Enter a nickname first.");
+    socket.emit("player:join", { code, name, character: selectedCharacter });
+  });
 
- window.open("https://play.blooket.com/play","_blank");
+  $("startBtn").addEventListener("click", () => socket.emit("host:start", { code: currentRoom }));
+  $("nextBtn").addEventListener("click", () => socket.emit("host:next", { code: currentRoom }));
+  $("hostHomeBtn").addEventListener("click", () => socket.emit("host:end", { code: currentRoom }));
+  $("leaveBtn").addEventListener("click", () => {
+    socket.emit("player:leave", { code: currentRoom });
+    currentRoom = null; role = null; show("home");
+  });
+  $("backHomeBtn").addEventListener("click", () => {
+    currentRoom = null; role = null; show("home");
+  });
 
- status.textContent="Selected character: "+selectedCharacter+
- ". Enter your Game ID and nickname on Blooket.";
-});
+  socket.on("connect", () => notice("homeNotice", ""));
+  socket.on("connect_error", () => notice("homeNotice", "Could not connect to the game server. Please refresh."));
+
+  socket.on("room:created", ({ code, players }) => {
+    role = "host"; currentRoom = code;
+    $("hostCode").textContent = code;
+    renderHostPlayers(players);
+    show("hostLobby");
+  });
+
+  socket.on("room:players", ({ players }) => {
+    if (role === "host") renderHostPlayers(players);
+    $("lobbyCount").textContent = players.length + " player(s) in this room";
+  });
+
+  function renderHostPlayers(players) {
+    $("hostPlayerCount").textContent = players.length;
+    $("hostPlayers").innerHTML = "";
+    players.forEach(p => {
+      const li = document.createElement("li");
+      li.textContent = p.character + " " + p.name;
+      $("hostPlayers").appendChild(li);
+    });
+  }
+
+  socket.on("room:joined", ({ code, name, character, players }) => {
+    role = "player"; currentRoom = code;
+    $("playerCode").textContent = code;
+    $("playerAvatar").textContent = character;
+    $("playerLabel").textContent = name;
+    $("lobbyCount").textContent = players.length + " player(s) in this room";
+    show("playerLobby");
+  });
+
+  socket.on("game:question", ({ index, total, question, choices, seconds }) => {
+    answered = false;
+    if (role === "player") {
+      $("questionNumber").textContent = `Question ${index + 1} of ${total}`;
+      $("timer").textContent = seconds + "s";
+      $("questionText").textContent = question;
+      $("answerFeedback").textContent = "";
+      $("answerButtons").innerHTML = "";
+      choices.forEach((choice, i) => {
+        const button = document.createElement("button");
+        button.className = "answer";
+        button.textContent = choice;
+        button.addEventListener("click", () => {
+          if (answered) return;
+          answered = true;
+          document.querySelectorAll(".answer").forEach(b => b.disabled = true);
+          socket.emit("player:answer", { code: currentRoom, choice: i });
+          $("answerFeedback").textContent = "Answer submitted!";
+        });
+        $("answerButtons").appendChild(button);
+      });
+      show("questionScreen");
+    } else if (role === "host") {
+      $("hostQuestionText").textContent = `Question ${index + 1}: ${question}`;
+      $("answerCount").textContent = "0";
+      $("hostGameNotice").textContent = "Question is live. Players are answering.";
+      show("hostQuestion");
+    }
+  });
+
+  socket.on("game:timer", ({ seconds }) => {
+    $("timer").textContent = seconds + "s";
+  });
+
+  socket.on("game:answer-count", ({ count }) => {
+    $("answerCount").textContent = count;
+  });
+
+  socket.on("game:question-ended", ({ correctIndex, scores }) => {
+    if (role === "player") {
+      $("answerFeedback").textContent = "Question ended! Check the next question when it appears.";
+      document.querySelectorAll(".answer").forEach(b => b.disabled = true);
+    }
+    if (role === "host") renderScores($("hostScores"), scores);
+  });
+
+  socket.on("game:finished", ({ scores }) => {
+    renderScores($("finalScores"), scores);
+    show("results");
+  });
+
+  function renderScores(target, scores) {
+    target.innerHTML = "";
+    scores.forEach((p, i) => {
+      const row = document.createElement("div");
+      row.className = "score-row";
+      const left = document.createElement("span");
+      const right = document.createElement("span");
+      left.textContent = `${i + 1}. ${p.character || ""} ${p.name}`;
+      right.textContent = p.score + " pts";
+      row.append(left, right);
+      target.appendChild(row);
+    });
+  }
+
+  socket.on("room:error", ({ message }) => {
+    notice("homeNotice", message);
+    notice("hostNotice", message);
+    notice("hostGameNotice", message);
+  });
+
+  socket.on("room:ended", ({ message }) => {
+    alert(message || "The host ended the game.");
+    currentRoom = null; role = null; show("home");
+  });
+
+  socket.on("disconnect", () => {
+    if (currentRoom) notice("homeNotice", "Connection lost. Refresh to reconnect.");
+  });
+})();
 </script>
 </body>
 </html>
