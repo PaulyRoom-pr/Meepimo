@@ -1,0 +1,13 @@
+
+{
+  "name": "blooket-joiner",
+  "version": "1.0.0",
+  "description": "Blooket-style game joining interface",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}
