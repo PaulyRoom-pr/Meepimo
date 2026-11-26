@@ -1,0 +1,125 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blooket Game Joiner</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#3159a8;
+ color:white;
+ text-align:center;
+}
+header{
+ background:#24478d;
+ padding:20px;
+ font-size:30px;
+ font-weight:bold;
+}
+.container{
+ background:white;
+ color:#333;
+ max-width:440px;
+ margin:50px auto;
+ padding:25px;
+ border-radius:15px;
+ box-shadow:0 6px 0 #18366f;
+}
+input{
+ width:100%;
+ padding:14px;
+ margin:10px 0;
+ border:2px solid #ddd;
+ border-radius:8px;
+ font-size:17px;
+}
+button{
+ background:#3cbd72;
+ color:white;
+ border:0;
+ padding:14px 22px;
+ border-radius:8px;
+ font-size:17px;
+ font-weight:bold;
+ cursor:pointer;
+}
+button:hover{background:#269e58}
+.characters{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:10px;
+ margin:20px 0;
+}
+.character{
+ background:#eee;
+ padding:15px 5px;
+ border-radius:10px;
+ cursor:pointer;
+ border:3px solid transparent;
+ font-size:30px;
+}
+.character.selected{border-color:#3cbd72}
+.character small{display:block;font-size:12px}
+#status{margin-top:15px;color:#555}
+</style>
+</head>
+<body>
+
+<header>🎮 Blooket</header>
+
+<div class="container">
+<h2>Join a Game!</h2>
+
+<input id="gameId" placeholder="Enter Game ID">
+<input id="nickname" placeholder="Enter your nickname" maxlength="24">
+
+<h3>Choose your Blook!</h3>
+
+<div class="characters" id="characters">
+<div class="character selected" data-character="🐱">🐱<small>Cat</small></div>
+<div class="character" data-character="🐶">🐶<small>Dog</small></div>
+<div class="character" data-character="🐼">🐼<small>Panda</small></div>
+<div class="character" data-character="🐸">🐸<small>Frog</small></div>
+<div class="character" data-character="🦊">🦊<small>Fox</small></div>
+<div class="character" data-character="🐧">🐧<small>Penguin</small></div>
+</div>
+
+<button id="join">JOIN GAME</button>
+<p id="status"></p>
+</div>
+
+<script>
+let selectedCharacter = "🐱";
+
+document.querySelectorAll(".character").forEach(character=>{
+ character.addEventListener("click",()=>{
+  document.querySelectorAll(".character").forEach(c=>c.classList.remove("selected"));
+  character.classList.add("selected");
+  selectedCharacter=character.dataset.character;
+ });
+});
+
+document.getElementById("join").addEventListener("click",async()=>{
+ const gameId=document.getElementById("gameId").value.trim();
+ const nickname=document.getElementById("nickname").value.trim();
+ const status=document.getElementById("status");
+
+ if(!gameId||!nickname){
+  status.textContent="Enter a Game ID and nickname!";
+  return;
+ }
+
+ status.textContent="Opening official Blooket joining page...";
+
+ window.open("https://play.blooket.com/play","_blank");
+
+ status.textContent="Selected character: "+selectedCharacter+
+ ". Enter your Game ID and nickname on Blooket.";
+});
+</script>
+</body>
+</html>
