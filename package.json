@@ -1,13 +1,14 @@
-
 {
-  "name": "blooket-joiner",
+  "name": "quizpop-multiplayer",
   "version": "1.0.0",
-  "description": "Blooket-style game joining interface",
+  "private": true,
+  "description": "An independent Blooket-style multiplayer quiz game",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
   },
   "dependencies": {
-    "express": "^5.1.0"
+    "express": "^5.1.0",
+    "socket.io": "^4.8.1"
   }
 }
